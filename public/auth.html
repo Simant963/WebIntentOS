@@ -1,0 +1,98 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | WebIntentOS</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/auth.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="frame topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          WebIntentOS
+        </a>
+      </div>
+    </header>
+    <main class="frame auth-layout">
+      <div class="auth-intro">
+        <h1>Your operations workspace</h1>
+        <p>Investigate payments, run sales reports, and review insights for your business.</p>
+      </div>
+      <section class="panel auth-panel" aria-labelledby="auth-title">
+        <h2 id="auth-title" tabindex="-1">Sign in</h2>
+        <p class="hint" id="auth-description">Use your username and password to open your workspace.</p>
+        <p class="feedback error" id="auth-expired" role="status" hidden>Your session ended. Sign in again to continue.</p>
+
+        <form id="login-form" class="auth-form" method="post" action="/api/auth/login">
+          <div>
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" type="text" autocomplete="username"
+              autocapitalize="off" spellcheck="false" maxlength="40" required>
+          </div>
+          <div>
+            <label for="login-password">Password</label>
+            <div class="auth-password">
+              <input id="login-password" name="password" type="password" autocomplete="current-password"
+                maxlength="128" required>
+              <button class="example auth-reveal" type="button" data-passwords="login-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <p class="feedback auth-feedback" id="login-feedback" role="status"></p>
+          <button class="auth-submit" type="submit">Sign in</button>
+          <p class="auth-switch">New to WebIntentOS? <button type="button" class="auth-link" data-mode="register">Create an account</button></p>
+        </form>
+
+        <form id="register-form" class="auth-form" method="post" action="/api/auth/register" hidden>
+          <div class="auth-fields">
+            <div>
+              <label for="register-name">Full name</label>
+              <input id="register-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+            </div>
+            <div>
+              <label for="register-company">Company name</label>
+              <input id="register-company" name="company" type="text" autocomplete="organization" maxlength="120" required>
+            </div>
+            <div>
+              <label for="register-email">Email address</label>
+              <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            </div>
+            <div>
+              <label for="register-phone">Phone number</label>
+              <input id="register-phone" name="phone" type="tel" autocomplete="tel" maxlength="35" required>
+            </div>
+          </div>
+          <div>
+            <label for="register-username">Username</label>
+            <input id="register-username" name="username" type="text" autocomplete="username"
+              autocapitalize="off" spellcheck="false" minlength="3" maxlength="40" required>
+          </div>
+          <div class="auth-fields">
+            <div>
+              <label for="register-password">Password</label>
+              <input id="register-password" name="password" type="password" autocomplete="new-password"
+                minlength="15" maxlength="128" aria-describedby="password-hint" required>
+            </div>
+            <div>
+              <label for="register-confirm">Re-enter password</label>
+              <input id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password"
+                minlength="15" maxlength="128" required>
+            </div>
+          </div>
+          <div class="auth-help">
+            <p class="hint" id="password-hint">Use at least 15 characters.</p>
+            <button type="button" class="auth-link auth-reveal" data-passwords="register-password register-confirm"
+              aria-label="Show passwords">Show passwords</button>
+          </div>
+          <p class="feedback auth-feedback" id="register-feedback" role="status"></p>
+          <button class="auth-submit" type="submit">Create account</button>
+          <p class="auth-switch">Already have an account? <button type="button" class="auth-link" data-mode="login">Sign in</button></p>
+        </form>
+        <noscript><p class="feedback">Enable JavaScript to sign in.</p></noscript>
+      </section>
+    </main>
+  </body>
+</html>
+

@@ -3,15 +3,227 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>WebIntentOS</title>
+    <title>Operations workspace | WebIntentOS</title>
     <link rel="stylesheet" href="/style.css">
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <main>
-      <h1>WebIntentOS</h1>
-      <p id="workspace-status" role="status">Checking the workspace connection…</p>
-      <noscript>Enable JavaScript to check the workspace connection.</noscript>
+    <header class="topbar">
+      <div class="frame topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          WebIntentOS
+        </a>
+        <div class="role-control">
+          <label for="demo-role">Demo role</label>
+          <select id="demo-role" disabled>
+            <option value="operator">Operator</option>
+            <option value="analyst">Analyst</option>
+          </select>
+        </div>
+        <nav aria-label="Workspace">
+          <button id="open-setup" class="example setup-trigger" type="button" aria-haspopup="dialog" disabled>Setup</button>
+          <a href="#manual-report">Manual report</a>
+          <a href="#report-library" id="library-link">Saved reports</a>
+          <a href="#audit-panel" id="activity-link">Activity</a>
+          <button id="sign-out" class="example" type="button" disabled>Sign out</button>
+        </nav>
+      </div>
+    </header>
+    <main class="frame">
+      <header class="intro">
+        <h1 id="page-title">Operations workspace</h1>
+        <p>Run a sales report, compare monthly sales or plans, or investigate a payment.</p>
+        <p class="data-source" id="data-source" hidden></p>
+        <p class="account-context" id="account-context" hidden></p>
+        <p class="feedback" id="account-feedback" role="status" hidden></p>
+      </header>
+      <p id="local-status" class="local-status" role="status" hidden></p>
+      <div class="workspace">
+        <section class="panel intent-panel" aria-labelledby="intent-title">
+          <h2 id="intent-title">Start with a goal</h2>
+          <form id="intent-form">
+            <label for="report-goal">Your goal</label>
+            <textarea id="report-goal" rows="2" maxlength="300" required disabled
+              placeholder="How much did we make last month?"></textarea>
+            <div class="examples" role="group" aria-label="Example goals">
+              <button type="button" class="example" data-goal="Prepare last month’s sales report and export it." data-analyst-goal="Prepare last month’s sales report." disabled>Sales report</button>
+              <button type="button" class="example" data-live-goal="Why did this payment fail?" data-goal="Why did payment PAY-1042 fail?" disabled>Payment check</button>
+              <button type="button" class="example" data-goal="List declined payments last month." disabled>Find declined payments</button>
+              <button type="button" class="example" data-live-goal="Compare all plans." data-goal="Compare Starter, Growth, and Scale." disabled>Compare plans</button>
+              <button type="button" class="example" data-live-goal="Compare last month and this month's sales." data-goal="Compare sales in October 2026 and November 2026." disabled>Compare sales</button>
+              <button type="button" class="example" data-goal="Show last month's insights." disabled>Monthly insight</button>
+            </div>
+            <div id="clarification" hidden>
+              <label id="clarification-question">Which month?</label>
+              <input id="clarification-month" type="month" min="1000-01" max="9999-12"
+                aria-labelledby="clarification-question" aria-describedby="clarification-hint" disabled hidden>
+              <input id="clarification-answer" type="text" maxlength="120"
+                aria-labelledby="clarification-question" aria-describedby="clarification-hint" disabled hidden>
+              <p id="clarification-hint" class="hint"></p>
+              <div class="choices" id="clarification-choices" role="group" aria-label="Suggested answers" hidden></div>
+            </div>
+            <div class="composer-actions">
+              <button type="submit" id="preview-workflow" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Preview workflow</button>
+              <details id="demo-options" class="demo-options">
+                <summary>Demo options</summary>
+                <label class="demo-timeout">
+                  <input type="checkbox" id="simulate-timeout" aria-describedby="simulation-hint" disabled>
+                  <span>Simulate one export timeout</span>
+                </label>
+                <p id="simulation-hint" class="hint">Applies to workflows that include CSV export.</p>
+              </details>
+            </div>
+          </form>
+          <p id="intent-status" class="feedback" role="status"></p>
+          <button type="button" id="reconnect" class="example" hidden>Reconnect</button>
+          <div class="resume-banner" id="resume-banner" hidden>
+            <span>Paused workflow available</span>
+            <button type="button" id="restore-workflow" class="example">Review paused workflow</button>
+          </div>
+          <section id="workflow-preview" aria-labelledby="workflow-title" hidden>
+            <div class="workflow-head">
+              <h3 id="workflow-title" tabindex="-1">Workflow preview</h3>
+              <p id="workflow-summary" class="hint"></p>
+            </div>
+            <ol id="workflow-steps" class="workflow-steps"></ol>
+            <button type="button" id="run-workflow" disabled>Run workflow</button>
+          </section>
+          <noscript><p class="feedback">Enable JavaScript to use this workspace.</p></noscript>
+        </section>
+        <section class="panel result" aria-labelledby="result-title">
+          <div class="panel-heading">
+            <h2 id="result-title" tabindex="-1">Workflow result</h2>
+            <p id="report-caption">Run a workflow to see its result here.</p>
+          </div>
+          <div id="report-summary" hidden>
+            <dl class="metrics">
+              <div>
+                <dt>Sales revenue</dt>
+                <dd id="revenue"></dd>
+              </div>
+              <div>
+                <dt>Successful payments</dt>
+                <dd id="payments"></dd>
+              </div>
+            </dl>
+            <a class="download" id="export-link" hidden>Download CSV</a>
+          </div>
+          <div id="operation-result" hidden></div>
+          <p class="hint" id="access-hint" hidden></p>
+          <p class="feedback result-feedback" id="result-status" role="status"></p>
+        </section>
+      </div>
+      <div class="utilities">
+        <section class="panel" id="manual-report" aria-labelledby="form-title">
+          <div class="panel-heading">
+            <h2 id="form-title" tabindex="-1">Manual sales report</h2>
+            <p>Only successful payments count toward sales.</p>
+          </div>
+          <form id="report-form">
+            <label for="report-month">Reporting month</label>
+            <input id="report-month" type="month" name="month" min="1000-01" max="9999-12" required disabled aria-describedby="period-hint">
+            <p class="hint" id="period-hint">Use YYYY-MM if your browser shows a text field.</p>
+            <button type="submit" id="generate" disabled>Generate report</button>
+          </form>
+          <p id="form-status" class="feedback" role="status"></p>
+        </section>
+        <details id="report-library" class="panel audit-panel">
+          <summary>Saved reports</summary>
+          <form id="library-filter" class="library-filter">
+            <div>
+              <label for="library-month">Filter by month</label>
+              <input id="library-month" type="month" min="1000-01" max="9999-12" disabled>
+            </div>
+            <button type="submit" id="apply-library-filter" disabled>Apply filter</button>
+            <button type="button" id="clear-library-filter" class="example" disabled>Clear</button>
+          </form>
+          <p id="library-status" class="feedback" role="status"></p>
+          <ul id="library-entries" class="library-entries"></ul>
+          <button type="button" id="load-library-page" class="example" hidden>Show older reports</button>
+        </details>
+        <details id="audit-panel" class="panel audit-panel">
+          <summary>Activity history</summary>
+          <button type="button" class="example audit-refresh" id="audit-refresh">Refresh history</button>
+          <p class="hint" id="audit-status" role="status"></p>
+          <ol id="audit-events" class="audit-events"></ol>
+        </details>
+      </div>
+      <p class="demo-note">Synthetic data. Demo calendar starts 1 December 2026.</p>
     </main>
+    <dialog id="setup-dialog" class="setup-dialog" aria-labelledby="setup-title">
+      <header class="setup-heading">
+        <div>
+          <h2 id="setup-title">Set up your data</h2>
+          <p id="setup-source" class="hint">Loading data sources&hellip;</p>
+        </div>
+        <form method="dialog"><button type="submit" class="example">Close</button></form>
+      </header>
+      <section class="setup-section" aria-labelledby="provider-title">
+        <h3 id="provider-title">Connect a payment provider</h3>
+        <label for="setup-provider" class="provider-label">Payment provider</label>
+        <select id="setup-provider" aria-describedby="provider-description" disabled>
+          <option value="razorpay">Razorpay</option>
+          <option value="paypal">PayPal</option>
+          <option value="stripe">Stripe</option>
+        </select>
+        <p id="provider-description" class="hint"></p>
+        <button type="button" class="example" id="connect-stripe" hidden disabled>Connect Stripe</button>
+        <form id="provider-import" autocomplete="off" hidden>
+          <div class="provider-mode" id="provider-mode" hidden>
+            <label for="paypal-mode">PayPal environment</label>
+            <select id="paypal-mode">
+              <option value="sandbox">Sandbox</option>
+              <option value="live">Live</option>
+            </select>
+          </div>
+          <div class="setup-fields provider-fields">
+            <div>
+              <label id="provider-key-label" for="provider-key">Key ID</label>
+              <input type="text" id="provider-key" maxlength="256" autocapitalize="off" spellcheck="false" required>
+            </div>
+            <div>
+              <label id="provider-secret-label" for="provider-secret">Key secret</label>
+              <input type="password" id="provider-secret" maxlength="256" required>
+            </div>
+          </div>
+          <p class="hint">Credentials are used for this import and are never saved.</p>
+          <button type="submit" id="connect-provider" class="example" disabled>Import payments</button>
+        </form>
+      </section>
+      <section class="setup-section" aria-labelledby="import-title">
+        <h3 id="import-title">Import a CSV</h3>
+        <p class="hint">Importing replaces the selected dataset in this browser's workspace.</p>
+        <form id="setup-import">
+          <div class="setup-fields">
+            <div>
+              <label for="setup-dataset">Dataset</label>
+              <select id="setup-dataset">
+                <option value="payments">Payments</option>
+                <option value="plans">Product plans</option>
+                <option value="profit-loss">Monthly profit and loss</option>
+              </select>
+            </div>
+            <div>
+              <label for="setup-currency">Currency</label>
+              <select id="setup-currency">
+                <option value="USD">USD</option>
+                <option value="INR">INR</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+          </div>
+          <label for="setup-file">CSV file</label>
+          <input type="file" id="setup-file" accept=".csv,text/csv" required aria-describedby="setup-file-hint">
+          <p id="setup-file-hint" class="hint"></p>
+          <div class="setup-actions">
+            <button type="submit" id="import-dataset" disabled>Import CSV</button>
+            <button type="button" id="download-template" class="example">Download template</button>
+          </div>
+        </form>
+      </section>
+      <p id="setup-status" class="feedback" role="status"></p>
+    </dialog>
   </body>
 </html>
